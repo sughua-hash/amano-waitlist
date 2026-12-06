@@ -101,8 +101,8 @@ class MainActivity : AppCompatActivity() {
 
         requestNotificationPermission()
         handleIntent(intent)
-        // 앱을 열 때마다 조용히 업데이트 확인 (하루 1회)
-        if (System.currentTimeMillis() - prefs.lastUpdateCheckAt > 24L * 3600_000L) checkUpdate(silent = true)
+        // 앱을 열 때마다 업데이트 확인. 새 버전이 있으면 바로 내려받아 설치 화면으로 진행.
+        checkUpdate(silent = true, autoInstall = true)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -111,7 +111,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
-        if (intent?.getBooleanExtra(EXTRA_CHECK_UPDATE, false) == true) checkUpdate(silent = false)
+        if (intent?.getBooleanExtra(EXTRA_CHECK_UPDATE, false) == true) checkUpdate(silent = false, autoInstall = true)
     }
 
     // ---------- 메뉴 ----------
@@ -192,7 +192,12 @@ class MainActivity : AppCompatActivity() {
 
     // ---------- 업데이트 ----------
 
-    private fun checkUpdate(silent: Boolean) {
+    /** 설치 권한을 켜러 설정으로 나갔다가 돌아왔을 때 이어서 설치하기 위한 보류 릴리스 */
+    private var pendingRelease: UpdateChecker.Release? = null
+    private var updateInProgress = false
+
+    private fun checkUpdate(silent: Boolean, autoInstall: Boolean = false) {
+        if (updateInProgress) return
         prefs.lastUpdateCheckAt = System.currentTimeMillis()
         if (!silent) Toast.makeText(this, "업데이트 확인 중…", Toast.LENGTH_SHORT).show()
         bg.execute {
@@ -202,6 +207,9 @@ class MainActivity : AppCompatActivity() {
                     if (isFinishing || isDestroyed) return@runOnUiThread
                     if (rel == null) {
                         if (!silent) Toast.makeText(this, "최신 버전입니다. (${BuildConfig.VERSION_NAME})", Toast.LENGTH_SHORT).show()
+                    } else if (autoInstall && UpdateChecker.canInstall(this)) {
+                        Toast.makeText(this, "새 버전 ${rel.versionName} 을 내려받습니다…", Toast.LENGTH_SHORT).show()
+                        startDownload(rel)
                     } else showUpdateDialog(rel)
                 }
             } catch (e: Exception) {
@@ -227,9 +235,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun startDownload(rel: UpdateChecker.Release) {
         if (!UpdateChecker.canInstall(this)) {
+            pendingRelease = rel
             AlertDialog.Builder(this)
                 .setTitle("설치 권한 필요")
-                .setMessage("이 앱이 업데이트를 설치할 수 있도록 '이 출처의 앱 허용'을 켜 주세요. 켠 뒤 다시 '업데이트'를 누르면 됩니다.")
+                .setMessage("이 앱이 업데이트를 설치할 수 있도록 '이 출처의 앱 허용'을 켜 주세요. 켜고 돌아오면 자동으로 이어서 설치합니다.")
                 .setPositiveButton("설정 열기") { _, _ -> startActivity(UpdateChecker.installPermissionIntent(this)) }
                 .setNegativeButton("취소", null).show()
             return
@@ -242,12 +251,15 @@ class MainActivity : AppCompatActivity() {
             max = 100; isIndeterminate = false; setCancelable(false)
             show()
         }
+        pendingRelease = null
+        updateInProgress = true
         bg.execute {
             try {
                 val file = UpdateChecker.download(this, rel) { p -> runOnUiThread { pd.progress = p } }
-                runOnUiThread { pd.dismiss(); UpdateChecker.install(this, file) }
+                runOnUiThread { updateInProgress = false; pd.dismiss(); UpdateChecker.install(this, file) }
             } catch (e: Exception) {
                 runOnUiThread {
+                    updateInProgress = false
                     pd.dismiss()
                     AlertDialog.Builder(this).setTitle("다운로드 실패").setMessage(e.message)
                         .setPositiveButton("브라우저로 열기") { _, _ ->
@@ -268,6 +280,8 @@ class MainActivity : AppCompatActivity() {
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
         refreshStatus(null)
+        // 설치 권한을 켜고 돌아온 경우 이어서 설치
+        pendingRelease?.let { if (UpdateChecker.canInstall(this)) startDownload(it) }
     }
 
     override fun onPause() {
