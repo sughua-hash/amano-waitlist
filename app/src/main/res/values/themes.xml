@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AmanoWaitlist" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#1E5BB8</item>
+        <item name="colorPrimaryVariant">#164A99</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#1E5BB8</item>
+        <item name="android:statusBarColor">#164A99</item>
+    </style>
+</resources>

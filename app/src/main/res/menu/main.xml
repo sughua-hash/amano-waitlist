@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/menu_interval"
+        android:title="새로고침 주기 설정"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_check_update"
+        android:title="업데이트 확인"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_open_site"
+        android:title="웹사이트에서 확인"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_about"
+        android:title="앱 정보"
+        app:showAsAction="never" />
+</menu>
