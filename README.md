@@ -16,6 +16,12 @@
 - 화면의 **새로고침 주기** 행 또는 우측 상단 메뉴 → **새로고침 주기 설정**
 - 1/2/3/5/10/15/30/60분 또는 직접 입력(1~1440분). 모니터링 중에 바꾸면 즉시 새 주기로 재예약됩니다.
 
+## 순번 기록 그래프
+- 조회에 성공할 때마다 각 대기 건의 순번을 `files/history.jsonl` 에 기록합니다 (30일 보관, 최대 6만 줄).
+- 메인 화면의 **순번 기록 그래프 보기** 또는 메뉴 → **순번 기록 그래프**: 6시간/24시간/7일/전체 범위로 시간별 순번 꺽은선 그래프,
+  대기 건(출국일·유형)별 색상 구분, 터치하면 해당 시각의 순번 툴팁, 변동량·시간당 변화·1번까지의 단순 추정치 표시.
+- 그래프 화면 메뉴에서 기록을 삭제할 수 있습니다.
+
 ## 자동 업데이트
 - 앱은 GitHub Releases(`https://api.github.com/repos/<owner>/<repo>/releases/latest`)의 최신 태그와 자기 버전을 비교합니다.
   - 앱을 열 때 하루 1회, 백그라운드 서비스에서 6시간마다 확인
@@ -52,6 +58,9 @@ GitHub Actions 에 필요한 Secrets: `KEYSTORE_BASE64`(release.keystore 를 bas
 ## 파일 구조
 - `MainActivity.kt` – 입력 화면, 메뉴(주기 설정/업데이트 확인), 시작/중지, 권한 요청
 - `WaitlistService.kt` – 포그라운드 서비스, 주기 조회, 알림 갱신/변동 감지, 주기적 업데이트 확인
+- `History.kt` – 조회 결과 시간별 기록(JSON Lines) 저장/정리
+- `QueueChartView.kt` – 의존성 없는 Canvas 꺽은선 그래프 뷰
+- `HistoryActivity.kt` – 기록 그래프 화면(기간 선택, 통계)
 - `UpdateChecker.kt` – GitHub Releases 조회, APK 다운로드, 설치 화면 호출
 - `WaitlistApi.kt` – 대기순번 API 호출 및 JSON 파싱
 - `Notifications.kt` – 알림 채널/빌더

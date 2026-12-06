@@ -6,7 +6,7 @@ plugins {
 }
 
 // 릴리스 태그(v1.2.3)에서 버전을 받는다. 없으면 기본값.
-val appVersionName: String = (System.getenv("APP_VERSION") ?: "1.1.0").removePrefix("v")
+val appVersionName: String = (System.getenv("APP_VERSION") ?: "1.2.0").removePrefix("v")
 val appVersionCode: Int = appVersionName.split(".").map { it.toIntOrNull() ?: 0 }.let {
     (it.getOrElse(0) { 0 }) * 10000 + (it.getOrElse(1) { 0 }) * 100 + (it.getOrElse(2) { 0 })
 }

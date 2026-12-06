@@ -95,6 +95,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
         btnBattery.setOnClickListener { requestIgnoreBatteryOptimization() }
+        findViewById<Button>(R.id.btnHistory).setOnClickListener {
+            startActivity(Intent(this, HistoryActivity::class.java))
+        }
 
         requestNotificationPermission()
         handleIntent(intent)
@@ -120,6 +123,7 @@ class MainActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.menu_interval -> showIntervalDialog()
+            R.id.menu_history -> startActivity(Intent(this, HistoryActivity::class.java))
             R.id.menu_check_update -> checkUpdate(silent = false)
             R.id.menu_open_site -> startActivity(
                 Intent(Intent.ACTION_VIEW, Uri.parse("https://valet.amanopark.co.kr/booking-waitlist"))

@@ -181,6 +181,7 @@ class WaitlistService : Service() {
             Notifications.alert(this, "대기순번 변동", alertText)
         }
 
+        try { History.append(this, result.rows) } catch (e: Exception) { Log.w(TAG, "history append failed", e) }
         prefs.lastSnapshot = snapshot
         prefs.lastSummary = title
         prefs.lastCheckedAt = System.currentTimeMillis()

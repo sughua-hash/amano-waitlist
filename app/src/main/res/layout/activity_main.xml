@@ -114,6 +114,13 @@
                 android:text="지금 한 번 조회" />
 
             <Button
+                android:id="@+id/btnHistory"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="순번 기록 그래프 보기" />
+
+            <Button
                 android:id="@+id/btnBattery"
                 style="?attr/borderlessButtonStyle"
                 android:layout_width="match_parent"

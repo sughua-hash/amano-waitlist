@@ -6,6 +6,10 @@
         android:title="새로고침 주기 설정"
         app:showAsAction="never" />
     <item
+        android:id="@+id/menu_history"
+        android:title="순번 기록 그래프"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/menu_check_update"
         android:title="업데이트 확인"
         app:showAsAction="never" />
